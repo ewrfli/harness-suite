@@ -26,13 +26,11 @@ git clone --branch main --depth 1 "https://github.com/ewrfli/harness-suite" ".ha
 
 ### 参数
 
-
 | 参数                   | 说明                  |
 | -------------------- | ------------------- |
 | `--skip-superpowers` | 跳过 superpowers 安装检查 |
 | `--force`            | 强制覆盖已有文件            |
 | `--target <path>`    | 指定安装目标目录            |
-
 
 ### 安装后
 
@@ -63,7 +61,7 @@ harness-suite/
 │   ├── guard_write.py         # 写保护
 │   ├── ensure_change_context.py
 │   └── run_checks.sh         # 编译检查
-├── docs_template/              # 文档模板
+├── docs_template/              # doc文档模板（setup时生成）
 │   ├── architecture/
 │   ├── product/
 │   └── standards/
@@ -148,27 +146,30 @@ harness-suite/
 
 - **propose 之后**：通读 proposal.md，由 AI 自选最弱点（目标不可度量、非目标缺失、验收标准无法验证等）逐个弹窗拷问，确认后只补空白、不改手写原文。
 - **plan 之后**：通读 design.md / tasks.md，聚焦 brainstorming 未覆盖的技术盲区（异常分支、事务边界、回滚、兼容性、N+1、任务遗漏），不重问需求背景。
-- **独立问答**：用户问、AI 答，信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
+- **独立问答**：用户问、AI 答。问题有歧义时先用弹窗追问澄清对象、类型分支（如简单/复杂分析）、视角（代码执行流/用户操作流）与深度，输出"问题理解卡"经你确认边界后再查资料，避免全库扫描、节约上下文；信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
 
-纪律：每个问题强制走弹窗、一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
+纪律：访谈与问答中的每个问题都强制走弹窗、一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
+
+**对比grill-me和superpowers:brainstorming**
+
+1. "拷问" vs "共建"的姿态不同 grill-me 的姿态是对抗性的——relentlessly interview，预设你的计划里有没想到的分支，主动追问到底。brainstorming 是协作性的——通过对话帮你把想法成型，还会主动给 2-3 个方案和推荐。前者像评审官，后者像架构搭档。
+2. 核心区别一句话： brainstorming 是"从想法长出设计"的生成流程，grill-me 是"压力测试、挖未说出口的假设、走通决策树"的访谈纪律。
 
 ## 与 Superpowers 的关系
 
-
-| 阶段  | 调用                                           | 作用         |
-| --- | -------------------------------------------- | ---------- |
-| 设计  | `superpowers:brainstorming`                  | 深度探索、权衡分析  |
-| 执行  | `superpowers:implementing-plans`             | 计划执行、里程碑管理 |
-| 验证  | `superpowers:verification-before-completion` | 里程碑检查      |
-| 评审  | `superpowers:receive-code-review`            | 代码质量审查     |
-| 提交  | `superpowers:requesting-code-review`         | 最终检查       |
-
+| 阶段 | 调用                                           | 作用         |
+| -- | -------------------------------------------- | ---------- |
+| 设计 | `superpowers:brainstorming`                  | 深度探索、权衡分析  |
+| 执行 | `superpowers:implementing-plans`             | 计划执行、里程碑管理 |
+| 验证 | `superpowers:verification-before-completion` | 里程碑检查      |
+| 评审 | `superpowers:receive-code-review`            | 代码质量审查     |
+| 提交 | `superpowers:requesting-code-review`         | 最终检查       |
 
 ## 核心规约
 
 - **AGENTS.md** - 定义代理行为规范和工作流程
 - **CLAUDE.md** - 定义技术规约（分层、测试、事务等）
-- **REVIEW.md** - 定义评审标准和检查项
+- **REVIEW\.md** - 定义评审标准和检查项
 
 ## Hooks 配置
 
@@ -211,11 +212,12 @@ harness-suite/
 - [点这里查看《使用手册》](./使用手册.md)
 
 ## 开源项目参考链接：
-- https://github.com/obra/superpowers
-- https://github.com/studyzy/OpenSpec-cn
-- https://github.com/anomalyco/opencode
-- https://github.com/RobMitt/grill-me-skill
-- https://github.com/jnMetaCode/superpowers-zh
+
+- <https://github.com/obra/superpowers>
+- <https://github.com/studyzy/OpenSpec-cn>
+- <https://github.com/anomalyco/opencode>
+- <https://github.com/RobMitt/grill-me-skill>
+- <https://github.com/jnMetaCode/superpowers-zh>
 
 ## License
 
