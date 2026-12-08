@@ -193,6 +193,13 @@ harness-suite/
 
 - [点这里查看《使用手册》](./使用手册.md)
 
+## 开源项目参考链接：
+https://github.com/obra/superpowers
+https://github.com/studyzy/OpenSpec-cn
+https://github.com/anomalyco/opencode
+https://github.com/RobMitt/grill-me-skill
+https://github.com/jnMetaCode/superpowers-zh
+
 ## License
 
 MIT
