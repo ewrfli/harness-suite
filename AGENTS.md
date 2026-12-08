@@ -48,3 +48,12 @@
 | `/harness-apply <change-id>` | 执行实现 |
 | `/harness-review <change-id>` | 并行评审 |
 | `/harness-archive <change-id>` | 归档完成变更 |
+
+## 辅助命令
+
+辅助命令不属于必经流程，由用户按需手动调用，不得替代或自动插入主流程。
+
+| 命令 | 用途 |
+|------|------|
+| `/harness-grillme [change-id]` | 访谈式拷问：带 change-id 时针对 proposal 或 design/tasks 挖弱点并在确认后回写补全；不带参数时进入项目 docs/代码的纯问答模式，不改文件 |
+| `/harness-knowledge` | 查看和管理捕获的隐性知识库 |

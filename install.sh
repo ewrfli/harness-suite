@@ -129,6 +129,7 @@ HARNESS_SKILLS=(
     "harness-review"
     "harness-archive"
     "harness-knowledge"
+    "harness-grillme"
     "prepare-review"
     "spring-architecture-review"
     "sql-risk-review"
@@ -142,6 +143,7 @@ SKILL_MAP=(
     "workflow/review:harness-review"
     "workflow/archive:harness-archive"
     "workflow/knowledge:harness-knowledge"
+    "workflow/grillme:harness-grillme"
 )
 
 for skill in "${HARNESS_SKILLS[@]}"; do
@@ -238,7 +240,8 @@ COMMANDS_JSON='{
     "apply": "harness-apply",
     "review": "harness-review",
     "archive": "harness-archive",
-    "knowledge": "harness-knowledge"
+    "knowledge": "harness-knowledge",
+    "grillme": "harness-grillme"
   }
 }'
 

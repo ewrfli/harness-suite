@@ -50,7 +50,9 @@ harness-suite/
 │   ├── plan/                  # 战略设计 + 任务分解
 │   ├── apply/                 # 执行实现
 │   ├── review/                # 并行评审
-│   └── archive/               # 归档
+│   ├── archive/               # 归档
+│   ├── knowledge/             # 知识管理
+│   └── grillme/               # 访谈式拷问（辅助命令）
 ├── review-skills/             # 专项评审
 │   ├── prepare-review/        # 变更摘要
 │   ├── spring-architecture-review/
@@ -134,6 +136,21 @@ harness-suite/
 ```
 
 在 **apply** 和 **review** 阶段会自动捕获隐性知识，也支持手动添加。
+
+### 8. 访谈式拷问（辅助命令）
+
+`/harness-grillme` 是手动辅助命令，不在主流程内、不会被自动触发，用于在关键节点压力测试已有工件：
+
+```bash
+/harness-grillme <change-id>   # 带 change-id：自动推断拷问 proposal 还是 design/tasks
+/harness-grillme               # 不带参数：项目 docs / 代码纯问答，不改文件
+```
+
+- **propose 之后**：通读 proposal.md，由 AI 自选最弱点（目标不可度量、非目标缺失、验收标准无法验证等）逐个弹窗拷问，确认后只补空白、不改手写原文。
+- **plan 之后**：通读 design.md / tasks.md，聚焦 brainstorming 未覆盖的技术盲区（异常分支、事务边界、回滚、兼容性、N+1、任务遗漏），不重问需求背景。
+- **独立问答**：用户问、AI 答，信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
+
+纪律：每个问题强制走弹窗、一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
 
 ## 与 Superpowers 的关系
 

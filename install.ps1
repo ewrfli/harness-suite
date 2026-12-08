@@ -27,6 +27,7 @@ $requiredPaths = @(
     (Join-Path $ScriptRoot 'workflow/review/SKILL.md'),
     (Join-Path $ScriptRoot 'workflow/archive/SKILL.md'),
     (Join-Path $ScriptRoot 'workflow/knowledge/SKILL.md'),
+    (Join-Path $ScriptRoot 'workflow/grillme/SKILL.md'),
     (Join-Path $ScriptRoot 'review-skills/prepare-review/SKILL.md'),
     (Join-Path $ScriptRoot 'review-skills/spring-architecture-review/SKILL.md'),
     (Join-Path $ScriptRoot 'review-skills/sql-risk-review/SKILL.md')
@@ -72,6 +73,7 @@ $skillMap = @{
     'workflow/review/SKILL.md'                         = 'harness-review'
     'workflow/archive/SKILL.md'                        = 'harness-archive'
     'workflow/knowledge/SKILL.md'                      = 'harness-knowledge'
+    'workflow/grillme/SKILL.md'                        = 'harness-grillme'
     'review-skills/prepare-review/SKILL.md'            = 'prepare-review'
     'review-skills/spring-architecture-review/SKILL.md' = 'spring-architecture-review'
     'review-skills/sql-risk-review/SKILL.md'           = 'sql-risk-review'
@@ -125,7 +127,8 @@ $settingsJson = @'
       "apply": "harness-apply",
       "review": "harness-review",
       "archive": "harness-archive",
-      "knowledge": "harness-knowledge"
+      "knowledge": "harness-knowledge",
+      "grillme": "harness-grillme"
     }
   }
 }
