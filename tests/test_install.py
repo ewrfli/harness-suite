@@ -21,7 +21,7 @@ class InstallTest(unittest.TestCase):
             for folder in ("workflow", "setup", "review-skills", "agents", "hooks"):
                 shutil.copytree(ROOT / folder, dist / folder)
             for file in ("install.sh", "install.ps1", "install.py", "legacy-hashes.json", "AGENTS.md", "CLAUDE.md",
-                         "REVIEW.md", "LICENSE-Superpowers-ZH"):
+                         "REVIEW.md"):
                 shutil.copy2(ROOT / file, dist / file)
             claude_flag = "--claude" if target_flag == "--target" else "-Claude"
             subprocess.run([*command, target_flag, str(project)], cwd=project,
@@ -69,8 +69,8 @@ class InstallTest(unittest.TestCase):
                     if not legacy or source.parent.name != "apply":
                         self.assertEqual(installed.read_bytes(), source.read_bytes())
                     self.assertNotIn("superpowers:", installed.read_text().lower())
-                self.assertEqual((skills / "LICENSE-Superpowers-ZH").read_bytes(),
-                                 (dist / "LICENSE-Superpowers-ZH").read_bytes())
+                for root in (project / ".agents/skills", skills):
+                    self.assertFalse(list(root.glob("LICENSE*")))
                 self.assertTrue((project / ".claude/agents/reviewer.md").is_file())
                 for name in ("prepare-review", "spring-architecture-review", "sql-risk-review"):
                     self.assertTrue((skills / name / "SKILL.md").is_file())

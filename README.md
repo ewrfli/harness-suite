@@ -27,7 +27,7 @@ Harness Suite 用 OpenSpec 保存需求从提出到归档的完整记录。两�
 
 ## 安装
 
-默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的所选版本技能及分发许可。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
+默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的所选版本技能。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
 
 ### 从业务项目根目录安装
 
@@ -47,13 +47,10 @@ git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harne
 
 #### Bash 安装精简版（lite）
 
-当前 `lite` 安装器依赖分支中缺失的 `LICENSE-Superpowers-ZH`。下面的 Bash 和 PowerShell 命令从 `main` 补齐临时目录中的许可文件，技能和安装脚本仍使用 `lite` 版本。
-
 通用模式直接运行以下命令。启用 Claude Code 时，在 `--target "$PWD"` 后加 `--claude`。
 
 ```bash
-git clone --branch lite --depth 1 --no-single-branch https://github.com/ewrfli/harness-suite .harness-suite-tmp &&
-git -C .harness-suite-tmp checkout origin/main -- LICENSE-Superpowers-ZH &&
+git clone --branch lite --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp &&
 bash .harness-suite-tmp/install.sh --target "$PWD" &&
 rm -rf .harness-suite-tmp
 ```
@@ -64,20 +61,14 @@ rm -rf .harness-suite-tmp
 
 ```powershell
 $branch = "main"
-git clone --branch $branch --depth 1 --no-single-branch https://github.com/ewrfli/harness-suite .harness-suite-tmp
+git clone --branch $branch --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp
 if ($LASTEXITCODE -ne 0) { throw "Clone failed" }
-if ($branch -eq "lite") {
-    git -C .harness-suite-tmp checkout origin/main -- LICENSE-Superpowers-ZH
-    if ($LASTEXITCODE -ne 0) { throw "License checkout failed" }
-}
 powershell -NoProfile -ExecutionPolicy Bypass -File .harness-suite-tmp\install.ps1 -Target (Get-Location).Path
 if ($LASTEXITCODE -ne 0) { throw "Install failed" }
 Remove-Item -LiteralPath .harness-suite-tmp -Recurse -Force
 ```
 
 ### 本地安装与升级
-
-本地安装需要完整的源码目录。如果本地 `lite` 源码缺少 `LICENSE-Superpowers-ZH`，请使用上方的 Git 安装命令。
 
 ```bash
 bash /path/to/harness-suite/install.sh --dry-run
@@ -140,7 +131,7 @@ harness-suite/
 
 新变更在归档前只需维护四份核心文档。提案定义验收标准，设计解释取舍，任务清单保存进度和验证，评审报告保存独立意见。归档时再生成 `archive.md`。已有规格和附件照常保留。
 
-以下方法改编自 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)（[MIT 许可](LICENSE-Superpowers-ZH)）。步骤直接写在对应的 SKILL.md 内，安装后无需访问上游目录。
+以下方法改编自 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)。步骤直接写在对应的 SKILL.md 内，安装后无需访问上游目录。
 
 | 内置方法 | 执行阶段 | 在同一 change 下留下的记录 |
 | --- | --- | --- |

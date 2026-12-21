@@ -104,3 +104,28 @@ python3 .agents/skills/harness-archive/sync_specs.py openspec/changes/<change-id
 - 逐对检查前序任务提供的接口和后续任务使用的参数、类型、空值、错误码。将最容易漏测的场景写入评审重点，必要测试落实到对应任务。
 - 重新规划时保留稳定编号、执行记录和未受影响的进度。若范围、契约或验收有实质变化，重新打开受影响任务，清除验证和评审勾选，注明原因。旧结论留作历史。
 - 汇报选择和剩余风险。计划就绪后提示 `/harness-apply <change-id>`。
+
+<!--
+Superpowers-ZH
+MIT License
+
+Copyright (c) 2026 jnMetaCode
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
