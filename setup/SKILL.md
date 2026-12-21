@@ -1,8 +1,6 @@
 ---
-
 name: harness-setup
 description: 初始化 Harness 工作流，自动探索项目背景，简化用户交互
-
 ---
 
 # Harness Suite 初始化
@@ -14,6 +12,12 @@ description: 初始化 Harness 工作流，自动探索项目背景，简化用�
 ---
 
 ## Step 1: 自动探索项目
+
+### 安装模式与已有内容
+
+先检查项目根目录的 AGENTS.md、REVIEW.md 和 .agents/skills/ 下的 11 个 Harness 技能。以 .agents/harness-manifest.json 中的文件清单核对安装内容。缺失或存在自定义差异时报告具体路径，不擅自重装。
+只有清单包含 Claude 适配时才额外核对 CLAUDE.md 的 @AGENTS.md 导入、技能副本、reviewer Agent 和三项 Hooks 注册。仅存在第三方平台目录不代表已选择适配。
+初始化只在项目中补充 docs/ 和 openspec/。保留已有自定义规则、知识库、正式规格及活动变更。遇到冲突先展示差异，未经明确确认不覆盖。不得创建其他平台入口或修改全局配置。
 
 ### 静默检测
 
@@ -175,7 +179,6 @@ description: 初始化 Harness 工作流，自动探索项目背景，简化用�
         └─ database.md    [更新]
 
   关键文件（已存在）：
-    ├─ CLAUDE.md
     ├─ AGENTS.md
     └─ REVIEW.md
 
@@ -236,7 +239,7 @@ description: 初始化 Harness 工作流，自动探索项目背景，简化用�
 ```
 /harness-setup              交互式初始化（推荐）
 /harness-setup --auto       完全自动，使用检测结果
-/harness-setup --force      覆盖已有文件
+/harness-setup --force      确认差异后更新指定文档
 /harness-setup --docs-only  仅生成文档，跳过 openspec
 /harness-setup --help       显示帮助
 ```
@@ -245,30 +248,9 @@ description: 初始化 Harness 工作流，自动探索项目背景，简化用�
 
 ## 关键文件说明
 
-### CLAUDE.md
-```
-位置：项目根目录
-用途：项目技术规约
-重要性：⭐⭐⭐⭐⭐
-
-包含：
-- 架构分层规则
-- 测试要求
-- 事务规范
-- 受保护路径
-```
-
 ### AGENTS.md
-```
-位置：项目根目录
-用途：代理行为规范
-重要性：⭐⭐⭐⭐⭐
 
-包含：
-- 工作流程
-- 必读文件清单
-- 命令速查
-```
+统一项目规则入口，包含工作流程、技术约束、受保护路径和技能调用方法。
 
 ### REVIEW.md
 ```

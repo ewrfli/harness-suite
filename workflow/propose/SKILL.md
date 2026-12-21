@@ -1,8 +1,6 @@
 ---
-
 name: harness-propose
 description: 创建新需求，生成 proposal.md 模板
-
 ---
 
 # 创建新需求

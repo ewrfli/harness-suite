@@ -1,26 +1,5 @@
 #!/bin/bash
-#
-# 编译检查 Hook - 每次 Edit/Write 后自动运行
-# 配合 settings.json 使用：
-# {
-#   "hooks": {
-#     "PostToolUse": [{
-#       "matcher": "Edit|Write",
-#       "hooks": [{
-#         "type": "command",
-#         "command": "bash .claude/hooks/run_checks.sh"
-#       }]
-#     }]
-#   }
-# }
-#
-# 注意：此脚本为通用模板，编译命令需根据实际项目类型调整
-# - Java/Maven: mvn -q -DskipTests compile && mvn test
-# - Frontend: npm run lint && npm test
-# - Android: ./gradlew lint test
-# - iOS: xcodebuild (需 Mac 环境)
-#
-
+# PostToolUse is a quick compile check, not the change verification record.
 set -euo pipefail
 
 # 1. 获取当前所有被修改、新增或删除的文件列表
@@ -42,43 +21,19 @@ if [ -z "$NON_DOC_CHANGES" ]; then
     exit 0
 fi
 
-# 4. 执行编译检查
-# ============================================
-# TODO: 根据项目类型取消注释对应的命令
-# ============================================
+check_build() {
+    if ! "$@"; then
+        echo "[Hook] 编译失败，不能视为验证通过" >&2
+        exit 2
+    fi
+}
 
-# --- Java/Maven 项目 ---
-# echo "[Hook] 执行 Maven 编译检查..."
-# mvn -q -DskipTests compile
-# echo "[Hook] 执行单元测试..."
-# mvn test
-
-# --- Frontend/Node.js 项目 ---
-# echo "[Hook] 执行 Lint 检查..."
-# npm run lint 2>/dev/null || echo "[Hook] 无 lint 命令，跳过"
-# echo "[Hook] 执行单元测试..."
-# npm test -- --passWithNoTests
-
-# --- Android/Gradle 项目 ---
-# echo "[Hook] 执行 Gradle 检查..."
-# ./gradlew lint test --no-daemon
-
-# --- 通用：仅编译检查（安全 baseline）---
-echo "[Hook] 检测到代码变动，执行通用检查..."
-
-# 检测项目类型
 if [ -f "pom.xml" ]; then
-    echo "[Hook] 检测到 Maven 项目，执行编译..."
-    mvn -q -DskipTests compile 2>/dev/null || echo "[Hook] Maven 编译失败，请检查"
+    check_build mvn -q -DskipTests compile
 elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-    echo "[Hook] 检测到 Gradle 项目，执行编译..."
-    ./gradlew compileJava --no-daemon 2>/dev/null || echo "[Hook] Gradle 编译失败，请检查"
-elif [ -f "package.json" ]; then
-    echo "[Hook] 检测到 Node.js 项目..."
-    # npm run build 2>/dev/null || echo "[Hook] 构建失败，请检查"
-    echo "[Hook] 跳过（请根据需要配置）"
+    check_build ./gradlew compileJava --no-daemon
 else
-    echo "[Hook] 未知项目类型，跳过编译检查"
+    echo "[Hook] 未配置自动编译，跳过"
+    exit 0
 fi
-
-echo "[Hook] 检查完成"
+echo "[Hook] 编译通过，仍需单独验证"

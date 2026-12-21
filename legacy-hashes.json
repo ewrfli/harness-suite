@@ -1,0 +1,22 @@
+{
+  ".claude/agents/reviewer.md": "790107358e134fe838d2ffccda9df61a63d0ed3dc1b4c7af63383af74f1c684c",
+  ".claude/hooks/ensure_change_context.py": "c8302ad9a9ee4fd779401a7b7f5e2231a851919b24e0be73ef8b232e2632bff6",
+  ".claude/hooks/guard_write.py": "1dca351455efcb8ffaa9b659e4bf7249d572ba7b63ee3f11c781779b2da9922a",
+  ".claude/hooks/run_checks.sh": "23412919bf7ab6f03205db6ab3e1b81b87dda522e24a985440bf443f07d42200",
+  ".claude/skills/LICENSE-Superpowers-ZH": "ee3b113466709345fc841c18a24245e9eb815ad5bb556aceaeb927094655e6c1",
+  ".claude/skills/harness-apply/SKILL.md": "9b71b92624b0631f3380fda86c536eb1487003cebc4a0aa6c2a91aee2dd66005",
+  ".claude/skills/harness-archive/SKILL.md": "0c7c44aaaba07da8e5ceccb7f67fd7d58ae01849ae93714dd1486464ceccaf80",
+  ".claude/skills/harness-archive/sync_specs.py": "f0fd33eb4fd150be13fc36d77af508b4b800b999d67ef9ac8b07859ae0702afe",
+  ".claude/skills/harness-grillme/SKILL.md": "4501804db5ab52852d79022ca8acab1559e5afadbc95fc3ceeb501402885ca15",
+  ".claude/skills/harness-knowledge/SKILL.md": "6ae544742ec3878e910c22bcc7b4f8674e2a6a1852b3fae6620ecb67e119f88d",
+  ".claude/skills/harness-plan/SKILL.md": "4049a9ab4b3789168c2852c81108d2a58a54f1a9386a968f24e79853831bf8fb",
+  ".claude/skills/harness-propose/SKILL.md": "77eb6671ffc3cc746adb04cb1a9ebbf8481df701d13bb59f1e6ec209a5e85c94",
+  ".claude/skills/harness-review/SKILL.md": "319c053b30391053a02961af349ba22877e1028067bd320811963fe278349c5d",
+  ".claude/skills/harness-setup/SKILL.md": "9d116554237823bae3463ae29aa7335ae641f10a9e85f52a23cef818a04a1c64",
+  ".claude/skills/prepare-review/SKILL.md": "d216d0e00dcd22f2918b7dc13400b031c05c295a97d94c7a6c307a9524fdc8b9",
+  ".claude/skills/spring-architecture-review/SKILL.md": "d5c4912261704e17a04848cc689af5f3694b80af28c34a77f66079fe2482f207",
+  ".claude/skills/sql-risk-review/SKILL.md": "cd16855f5f06d54d69ca54d451915de1794306e72cc88d984be4acd1f595dc59",
+  "AGENTS.md": "6be97fa63be3d4312f67dfcbaf083d7694ef2992747d9bf51e31519d472537af",
+  "CLAUDE.md": "da8452db5af5274dbe55d39a5d866f769a9e615a84ccf31037632a95d11f0b66",
+  "REVIEW.md": "05ca58fe479cfdcf0b857119e7fbca6025a0a042e9b566defa5819fa780486c7"
+}

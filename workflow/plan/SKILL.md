@@ -95,7 +95,7 @@ status: planned
 从项目根目录运行（Windows 用 python），仅校验并保存 `spec-baseline.json`。失败时修正规格后重试。重新规划先核对并解决正式规格变化，禁止为消除冲突直接刷新基线。
 
 ```bash
-python3 .claude/skills/harness-archive/sync_specs.py openspec/changes/<change-id> --prepare
+python3 .agents/skills/harness-archive/sync_specs.py openspec/changes/<change-id> --prepare
 ```
 
 ## 6. 交付前反查

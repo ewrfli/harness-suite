@@ -1,15 +1,13 @@
 ---
-
 name: sql-risk-review
 description: 检查 SQL、Mapper、批量更新、分页和索引相关风险
-
 ---
 
 # SQL 风险审查
 
 ## 输入
 
-`$ARGUMENTS` = 本次改动涉及的 SQL、Mapper、XML、Repository 文件
+输入为本次改动涉及的 SQL、Mapper、XML、Repository 文件
 
 ## 检查项
 

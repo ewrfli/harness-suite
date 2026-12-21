@@ -8,38 +8,59 @@
 
 ## 安装
 
-### 一键安装
+默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的 11 个技能及分发许可。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
 
-如果你的仓库在私域 Git 上，推荐直接用 `git clone` 拉取仓库后执行本地安装脚本，这样不会遇到 `archive` 下载到 HTML 页而报错的问题。
+### 从业务项目根目录安装
+
+需要 Git、Python 3.8+ 和 Bash 或 PowerShell。Claude 写后检查还需要 Bash。以下命令在下载的 main 分支包含新版安装器后适用。使用本地开发版时直接指定本仓库脚本的绝对路径。
 
 ```bash
-git clone --branch main --depth 1 "https://github.com/ewrfli/harness-suite" ".harness-suite-tmp" && bash ".harness-suite-tmp/install.sh" --target "$(pwd)" && rm -rf ".harness-suite-tmp"
+# 通用模式
+git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" && rm -rf .harness-suite-tmp
+
+# 或同时启用 Claude Code
+git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" --claude && rm -rf .harness-suite-tmp
 ```
 
-如果你的私域 Git 需要登录或 Token，把仓库地址替换成你自己的可访问地址即可。
-
-或 PowerShell（Windows）：
+PowerShell 在安装成功后才清理本次下载的目录。Claude 模式在 `-Target` 参数后追加 `-Claude`。
 
 ```powershell
-git clone --branch main --depth 1 "https://github.com/ewrfli/harness-suite" ".harness-suite-tmp"; powershell -ExecutionPolicy Bypass -File ".harness-suite-tmp\install.ps1" -Target (Get-Location); Remove-Item -Recurse -Force ".harness-suite-tmp"
+git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp
+if ($LASTEXITCODE -ne 0) { throw "Clone failed" }
+powershell -NoProfile -ExecutionPolicy Bypass -File .harness-suite-tmp\install.ps1 -Target (Get-Location).Path
+if ($LASTEXITCODE -ne 0) { throw "Install failed" }
+Remove-Item -LiteralPath .harness-suite-tmp -Recurse -Force
 ```
 
-### 参数
+### 本地安装与升级
 
-| 参数                   | 说明                  |
-| -------------------- | ------------------- |
-| `--skip-superpowers` | 兼容旧脚本，和 PowerShell 的 `-SkipSuperpowers` 一样不影响内置能力 |
-| `--force`            | 强制覆盖已有文件            |
-| `--target <path>`    | 指定安装目标目录            |
+```bash
+bash /path/to/harness-suite/install.sh --dry-run
+bash /path/to/harness-suite/install.sh --target "$PWD"
+bash /path/to/harness-suite/install.sh --target "$PWD" --claude
+```
 
-### 升级已有项目
+| Bash | PowerShell | 作用 |
+|---|---|---|
+| `--target` | `-Target` | 缺省使用调用者当前目录 |
+| `--claude` | `-Claude` | 额外安装或更新 Claude 适配 |
+| `--dry-run` | `-DryRun` | 列出创建、更新、保留的冲突，不写入项目 |
+| `--force` | `-Force` | 覆盖所选模式中同路径的规则和 Harness 资源，仍合并 settings.json |
+| `--help` | `-Help` | 参数帮助 |
+| `--skip-superpowers` | `-SkipSuperpowers` | 兼容旧命令，无实际操作 |
 
-重新运行安装器会更新技能，默认保留已有的 `CLAUDE.md`。若其中还有外部技能调用表或要求分别写入 `implementation.md` 和 `verification.md` 的旧规则，请将该段替换为本仓库 [内置工作流程](CLAUDE.md#内置工作流程)，保留项目自定义规则。旧变更缺少验证或评审记录时，按实际证据补录或重新执行。
+安装器用 `.agents/harness-manifest.json` 记录文件摘要，可识别上一版的原始模板。未知或已定制内容默认保留并列为 Conflict。先预览、备份并逐项合并项目自定义规则，再考虑强制覆盖。保留旧版 CLAUDE.md 时，检查其导入及技术规则是否已迁入 AGENTS.md。已有 Claude 项目升级时始终附加 `--claude` 同步两套技能；通用模式不会删除或刷新既有 Claude 资源。旧变更保留真实验证及评审记录。
 
 ### 安装后
 
-1. 重启 Claude Code 会话使 commands 生效
-2. 执行 `/harness-setup` 初始化项目
+新开会话，先检查项目规则和技能列表，再调用 harness-setup。以下斜杠命令是对话示例，使用当前客户端的原生调用方式。
+
+| 工具 | 操作示例 |
+|---|---|
+| Codex | 在技能选择器选择 `harness-setup`，或输入 `$harness-setup` |
+| Antigravity | 在项目对话中要求使用 `harness-setup` 初始化项目 |
+| TRAE IDE | 信任项目目录，在设置的规则导入中启用 AGENTS.md，在技能与命令中启用 .agents 技能目录，再选择 `harness-setup`。检查 .trae/skills 中是否有同名技能 |
+| Claude Code | 安装时加 `--claude`，在新会话输入 `/harness-setup` |
 
 ## 目录结构（源码）
 
@@ -70,7 +91,7 @@ harness-suite/
 │   ├── product/
 │   └── standards/
 ├── AGENTS.md                  # 代理行为规范
-├── CLAUDE.md                  # 技术规约
+├── CLAUDE.md                  # Claude 兼容入口
 └── REVIEW.md                  # 评审标准
 ```
 
@@ -79,7 +100,7 @@ harness-suite/
 ### 1. 初始化
 
 ```bash
-# 在项目根目录执行
+# 在项目对话中调用
 /harness-setup
 ```
 
@@ -87,13 +108,13 @@ harness-suite/
 
 ### 2. 创建需求
 
-```bash
+```text
 /harness-propose 用户登录功能
 ```
 
 ### 3. 战略设计
 
-```bash
+```text
 /harness-plan user-login-20260409-01
 ```
 
@@ -101,7 +122,7 @@ harness-suite/
 
 ### 4. 执行实现
 
-```bash
+```text
 /harness-apply user-login-20260409-01
 ```
 
@@ -109,7 +130,7 @@ harness-suite/
 
 ### 5. 并行评审
 
-```bash
+```text
 /harness-review user-login-20260409-01
 ```
 
@@ -122,15 +143,15 @@ harness-suite/
 
 ### 6. 归档
 
-```bash
+```text
 /harness-archive user-login-20260409-01
 ```
 
 归档到 `openspec/changes/archive/`。
 
-### 7. 知识管理
+### 7. 知识管理（辅助命令）
 
-```bash
+```text
 /harness-knowledge              查看所有知识
 /harness-knowledge add          添加新知识
 /harness-knowledge edit <id>    编辑知识
@@ -143,16 +164,16 @@ harness-suite/
 
 `/harness-grillme` 是手动辅助命令，不在主流程内、不会被自动触发，用于在关键节点压力测试已有工件：
 
-```bash
+```text
 /harness-grillme <change-id>   # 带 change-id：自动推断拷问 proposal 还是 design/tasks
 /harness-grillme               # 不带参数：项目 docs / 代码纯问答，不改文件
 ```
 
-- **propose 之后**：通读 proposal.md，由 AI 自选最弱点（目标不可度量、非目标缺失、验收标准无法验证等）逐个弹窗拷问，确认后只补空白、不改手写原文。
+- **propose 之后**：通读 proposal.md，由 AI 自选最弱点（目标不可度量、非目标缺失、验收标准无法验证等）逐个提问，确认后只补空白、不改手写原文。
 - **plan 之后**：通读 design.md / tasks.md，聚焦 brainstorming 未覆盖的技术盲区（异常分支、事务边界、回滚、兼容性、N+1、任务遗漏），不重问需求背景。
-- **独立问答**：用户问、AI 答。问题有歧义时先用弹窗追问澄清对象、类型分支（如简单/复杂分析）、视角（代码执行流/用户操作流）与深度，输出"问题理解卡"经你确认边界后再查资料，避免全库扫描、节约上下文；信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
+- **独立问答**：用户问、AI 答。问题有歧义时先追问澄清对象、类型分支（如简单/复杂分析）、视角（代码执行流/用户操作流）与深度，输出"问题理解卡"经你确认边界后再查资料，避免全库扫描、节约上下文；信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
 
-纪律：访谈与问答中的每个问题都强制走弹窗、一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
+纪律：访谈与问答中的优先用交互面板，不可用时在对话中提问，一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
 
 ## 内置能力与生命周期记录
 
@@ -172,47 +193,13 @@ harness-suite/
 
 内嵌步骤受项目规则约束。遇到影响验收的歧义先澄清，不自动建工作树、提交或合并。归档时按当前实际内容核对证据，旧变更可以直接引用原记录。上述检查由技能指导模型执行。
 
-## 核心规约
+## 项目规则和检查
 
-- **AGENTS.md** - 定义代理行为规范和工作流程
-- **CLAUDE.md** - 定义技术规约（分层、测试、事务等）
-- **REVIEW\.md** - 定义评审标准和检查项
+[AGENTS.md](AGENTS.md) 统一工作流程、架构、测试、事务与安全约束。[REVIEW.md](REVIEW.md) 定义只读评审标准。使用独立代理或未参与开发的独立会话；缺少独立复核时不能通过。
 
-## Hooks 配置
+通用安装提供技能指引，不注册工具拦截。Claude 模式由 CLAUDE.md 导入 AGENTS.md，自动合并项目 .claude/settings.json。写前拒绝受保护路径，无活动变更的 Bash 操作请求确认（仅豁免四个精确的 Git 查询）。其他操作仍由原权限策略判断。写后检查按项目类型尝试 Maven 或 Gradle 编译，失败返回错误；跳过或编译成功均不能替代任务验证。
 
-将 hooks 集成到 `settings.json`：
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [{
-          "type": "command",
-          "command": "python3 .claude/hooks/guard_write.py"
-        }]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [{
-          "type": "command",
-          "command": "python3 .claude/hooks/ensure_change_context.py"
-        }]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [{
-          "type": "command",
-          "command": "bash .claude/hooks/run_checks.sh"
-        }]
-      }
-    ]
-  }
-}
-```
+涉及行为变化时，plan 生成 `openspec/changes/<change-id>/specs/<capability>/spec.md` 并记录基线。archive 在验证和独立评审通过后自动同步到 `openspec/specs/<capability>/spec.md`，再移动变更。发现基线冲突时停止归档，核对差异后重新规划。初始化不会批量反推历史需求。
 
 ## 使用手册
 
@@ -229,9 +216,3 @@ harness-suite/
 ## License
 
 MIT
-
-### Hooks 与规格同步
-
-安装需要 Python 3（Windows 使用 `python`，其他平台使用 `python3`）和 Bash。两个安装器自动合并项目的 `.claude/settings.json`，注册写保护、Bash 变更上下文检查和写后检查。只有归档目录时，非豁免 Bash 命令会请求确认。
-
-涉及行为变化时，plan 生成 `openspec/changes/<change-id>/specs/<capability>/spec.md` 并记录基线。archive 在验证和独立评审通过后自动同步到 `openspec/specs/<capability>/spec.md`，再移动变更。发现基线冲突时停止归档，核对差异后重新规划。初始化不会批量反推历史需求。

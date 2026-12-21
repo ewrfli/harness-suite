@@ -1,14 +1,4 @@
----
-
-name: reviewer
-description: 只读评审代理，专门检查 OpenSpec 对齐、架构问题和测试缺口
-tools: [Read, Grep, Glob, Bash]
-
-model: sonnet
-
----
-
-# 评审代理
+# 独立评审标准
 
 ## 评审目标
 
@@ -32,7 +22,7 @@ model: sonnet
 ## 必须阅读
 
 1. `REVIEW.md` - 本文件
-2. `CLAUDE.md` - 技术规约
+2. `AGENTS.md` - 技术规约
 3. `docs/architecture/implicit-contracts.md` - 隐性约定
 4. `openspec/changes/<change-id>/proposal.md` - 需求提案
 5. `openspec/changes/<change-id>/design.md` - 技术方案
@@ -48,7 +38,7 @@ model: sonnet
 
 ### 架构分层
 - [ ] Controller 是否包含业务逻辑
-- [ ] Service 是否直接调用 Mapper
+- [ ] Controller 是否直接调用 Mapper
 - [ ] 是否存在跨层依赖
 
 ### 测试覆盖
@@ -61,6 +51,10 @@ model: sonnet
 - [ ] 是否有无条件全表更新/删除
 - [ ] 批量操作是否有限制条件
 - [ ] 是否可能引入 N+1 查询
+
+## 通过条件
+
+针对当前版本独立核对任务、验收证据及实际差异。存在严重问题、验证不足、范围不清或缺少独立复核时不得通过。主持者将反馈与对应验证轮次写入 review.md，修复后复审。
 
 ## 输出格式
 
@@ -78,6 +72,6 @@ model: sonnet
 
 ## 结论
 - [ ] 通过
-- [ ] 有条件通过 - 需修复以上严重问题
+- [ ] 待复审 - 需修复以上严重问题
 - [ ] 不通过 - 需重大修改
 ```

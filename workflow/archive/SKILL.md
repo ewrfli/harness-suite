@@ -1,8 +1,6 @@
 ---
-
 name: harness-archive
 description: 归档完成的 change，将变更记录移入 archive 目录
-
 ---
 
 # 归档变更
@@ -65,7 +63,7 @@ description: 归档完成的 change，将变更记录移入 archive 目录
 先确认归档目标不存在。核对行为变化与增量一致，缺漏时回到 plan。仅在前置检查通过后，从项目根目录执行以下命令（Windows 用 python），不加 `--prepare`。
 
 ```bash
-python3 .claude/skills/harness-archive/sync_specs.py openspec/changes/<change-id>
+python3 .agents/skills/harness-archive/sync_specs.py openspec/changes/<change-id>
 ```
 
 工具先核对所有增量和规划基线，再创建或更新 `openspec/specs/<capability>/spec.md`。失败立即停止，保留活动变更，禁止自动刷新基线。核对正式规格和未受影响的需求，在 archive.md 记录结果，成功后才移动目录。若同步后移动中断，可以重跑。旧变更没有增量及基线时沿用原流程，有增量但无基线须先核实并补做规划校验。

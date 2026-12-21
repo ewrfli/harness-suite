@@ -1,8 +1,6 @@
 ---
-
 name: harness-knowledge
 description: 查看和管理捕获的知识库，支持添加、编辑、清理知识条目
-
 ---
 
 # 知识管理

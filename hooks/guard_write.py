@@ -1,20 +1,6 @@
 #!/usr/bin/env python3
-"""
-写保护 Hook - 防止修改受保护路径
-配合 settings.json 使用：
-{
-  "hooks": {
-    "PreToolUse": [{
-      "matcher": "Edit|Write",
-      "hooks": [{
-        "type": "command",
-        "command": "python3 .claude/hooks/guard_write.py"
-      }]
-    }]
-  }
-}
-"""
-
+"""Deny protected writes; leave other decisions to the normal permission policy."""
+from pathlib import Path
 import json
 import sys
 import fnmatch
@@ -34,8 +20,10 @@ blocked_patterns = [
     "*/secrets/*"
 ]
 
+path = Path(file_path.replace("\\", "/"))
+paths = [path.absolute().as_posix(), path.resolve().as_posix()]
 for pattern in blocked_patterns:
-    if fnmatch.fnmatch(file_path, pattern):
+    if any(fnmatch.fnmatchcase(name.casefold(), pattern) for name in paths):
         print(json.dumps({
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
@@ -44,11 +32,3 @@ for pattern in blocked_patterns:
             }
         }))
         sys.exit(0)
-
-print(json.dumps({
-    "hookSpecificOutput": {
-        "hookEventName": "PreToolUse",
-        "permissionDecision": "allow",
-        "permissionDecisionReason": "允许修改该路径"
-    }
-}))

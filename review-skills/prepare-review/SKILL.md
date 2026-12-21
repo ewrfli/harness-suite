@@ -1,21 +1,19 @@
 ---
-
 name: prepare-review
 description: 在 review 或提 PR 前，整理一份 Spring Boot 变更摘要
-
 ---
 
 # 生成评审摘要
 
 ## 输入
 
-`$ARGUMENTS` = OpenSpec 的 change id
+输入为OpenSpec 的 change id
 
 ## 必须阅读
 
-- `openspec/changes/$ARGUMENTS/proposal.md`
-- `openspec/changes/$ARGUMENTS/design.md`
-- `openspec/changes/$ARGUMENTS/tasks.md`
+- `openspec/changes/<change-id>/proposal.md`
+- `openspec/changes/<change-id>/design.md`
+- `openspec/changes/<change-id>/tasks.md`
 - 相关源码改动
 - `docs/standards/testing.md`
 - `docs/standards/database.md`
