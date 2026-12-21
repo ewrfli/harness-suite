@@ -92,7 +92,7 @@ status: planned
 
 修改用 `## MODIFIED Requirements` 和原需求标题，完整保留仍有效的场景。删除用 `## REMOVED Requirements` 和原需求标题，写明原因。重命名拆成删除和新增。只写有内容的操作段，规格中不用围栏代码块。
 
-从项目根目录运行（Windows 用 python），仅校验并保存 `spec-baseline.json`。失败时修正规格后重试。重新规划先核对并解决正式规格变化，禁止为消除冲突直接刷新基线。
+从项目根目录运行（将 python3 替换为本机可用的 Python 3.6+ 命令，如 python、py -3 或 python3.11），仅校验并保存 `spec-baseline.json`。失败时修正规格后重试。重新规划先核对并解决正式规格变化，禁止为消除冲突直接刷新基线。
 
 ```bash
 python3 .agents/skills/harness-archive/sync_specs.py openspec/changes/<change-id> --prepare

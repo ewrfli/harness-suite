@@ -12,7 +12,7 @@
 
 ### 从业务项目根目录安装
 
-需要 Git、Python 3.8+ 和 Bash 或 PowerShell。Claude 写后检查还需要 Bash。以下命令在下载的 main 分支包含新版安装器后适用。使用本地开发版时直接指定本仓库脚本的绝对路径。
+需要 Git 和 Bash 或 PowerShell。安装需要 Python 3.6 或更高的 3.x 版本，建议新装时选择仍受支持的版本。安装脚本会查找 `python3`、`python`、`py -3` 和带版本号的命令（如 `python3.11`）。若提示缺少 Python，请从 [Python 官网](https://www.python.org/downloads/) 安装并加入 PATH，重新打开终端后重试。Claude 写后检查还需要 Bash。以下命令在下载的 main 分支包含新版安装器后适用。使用本地开发版时直接指定本仓库脚本的绝对路径。
 
 ```bash
 # 通用模式

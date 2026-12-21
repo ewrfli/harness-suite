@@ -60,7 +60,7 @@ description: 归档完成的 change，将变更记录移入 archive 目录
 
 ### 第三步：自动同步正式规格并归档
 
-先确认归档目标不存在。核对行为变化与增量一致，缺漏时回到 plan。仅在前置检查通过后，从项目根目录执行以下命令（Windows 用 python），不加 `--prepare`。
+先确认归档目标不存在。核对行为变化与增量一致，缺漏时回到 plan。仅在前置检查通过后，从项目根目录执行以下命令（将 python3 替换为本机可用的 Python 3.6+ 命令，如 python、py -3 或 python3.11），不加 `--prepare`。
 
 ```bash
 python3 .agents/skills/harness-archive/sync_specs.py openspec/changes/<change-id>

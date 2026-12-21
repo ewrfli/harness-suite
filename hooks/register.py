@@ -9,7 +9,10 @@ def merged_settings(original):
         raise ValueError("Expected an object in .claude/settings.json")
     changed = False
     events = settings.setdefault("hooks", {})
-    python = "python" if os.name == "nt" else "python3"
+    candidates = ("python", "python3", "py -3") + tuple("python3." + str(i) for i in range(6, 16))
+    python = os.environ.get("HARNESS_PYTHON", "python" if os.name == "nt" else "python3")
+    if python not in candidates:
+        raise ValueError("Invalid Python command")
     for event, matcher, runner, script in [
         ("PreToolUse", "Edit|Write", python, "guard_write.py"),
         ("PreToolUse", "Bash", python, "ensure_change_context.py"),
@@ -18,7 +21,7 @@ def merged_settings(original):
         groups = events.setdefault(event, [])
         relative = ".claude/hooks/" + script
         command = f'cd "$CLAUDE_PROJECT_DIR" && {runner} {relative}'
-        runners = ("bash",) if runner == "bash" else ("python", "python3")
+        runners = ("bash",) if runner == "bash" else candidates
         aliases = {prefix + exe + " " + relative for exe in runners
                    for prefix in ("", 'cd "$CLAUDE_PROJECT_DIR" && ')}
         found = False

@@ -102,5 +102,36 @@ class InstallTest(unittest.TestCase):
                            "-Target", "-SkipSuperpowers")
 
 
+class InterpreterTest(unittest.TestCase):
+    def test_probe(self):
+        for command, flag in [(["bash", "install.sh"], "--target"),
+                              (["pwsh", "-NoProfile", "-File", "install.ps1"], "-Target")]:
+            if not shutil.which(command[0]):
+                continue
+            with self.subTest(shell=command[0]), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                project = folder / "new project"
+                args = [shutil.which(command[0]), *command[1:], flag, str(project)]
+                def invoke():
+                    return subprocess.run(args, cwd=ROOT, env=dict(os.environ, PATH=tmp),
+                                          capture_output=True, text=True)
+                (folder / "dirname").symlink_to(shutil.which("dirname"))
+                for old in (False, True):
+                    if old:
+                        stub = folder / "python3"
+                        stub.write_text("#!/bin/sh\nexit 1\n")
+                        stub.chmod(0o755)
+                    result = invoke()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("python.org", result.stderr)
+                    self.assertIn("3.6", result.stderr)
+                    self.assertFalse(project.exists())
+                (folder / "python").symlink_to(sys.executable)
+                args.append("--claude" if flag == "--target" else "-Claude")
+                result = invoke()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("python .claude/hooks/", (project / ".claude/settings.json").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

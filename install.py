@@ -100,7 +100,10 @@ def replace(path, data, mode):
         staged.chmod(mode)
         os.replace(staged, path)
     finally:
-        staged.unlink(missing_ok=True)
+        try:
+            staged.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def apply(root, changes):
