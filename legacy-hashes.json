@@ -3,7 +3,6 @@
   ".claude/hooks/ensure_change_context.py": "c8302ad9a9ee4fd779401a7b7f5e2231a851919b24e0be73ef8b232e2632bff6",
   ".claude/hooks/guard_write.py": "1dca351455efcb8ffaa9b659e4bf7249d572ba7b63ee3f11c781779b2da9922a",
   ".claude/hooks/run_checks.sh": "23412919bf7ab6f03205db6ab3e1b81b87dda522e24a985440bf443f07d42200",
-  ".claude/skills/LICENSE-Superpowers-ZH": "ee3b113466709345fc841c18a24245e9eb815ad5bb556aceaeb927094655e6c1",
   ".claude/skills/harness-apply/SKILL.md": "9b71b92624b0631f3380fda86c536eb1487003cebc4a0aa6c2a91aee2dd66005",
   ".claude/skills/harness-archive/SKILL.md": "0c7c44aaaba07da8e5ceccb7f67fd7d58ae01849ae93714dd1486464ceccaf80",
   ".claude/skills/harness-archive/sync_specs.py": "f0fd33eb4fd150be13fc36d77af508b4b800b999d67ef9ac8b07859ae0702afe",

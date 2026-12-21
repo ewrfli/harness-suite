@@ -10,7 +10,7 @@ Harness 管理流程、权限与交付物。模型根据项目上下文自主选
 
 ## 安装
 
-默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的 8 个技能及分发许可。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
+默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的 8 个技能。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
 
 ### 从业务项目根目录安装
 

@@ -22,7 +22,6 @@ def resources(claude):
     skills.update({"harness-" + s: "workflow/" + s for s in STAGES})
     for base in ([".agents", ".claude"] if claude else [".agents"]):
         prefix = base + "/skills/"
-        yield prefix + "LICENSE-Superpowers-ZH", "LICENSE-Superpowers-ZH"
         for name, source in skills.items():
             yield prefix + name + "/SKILL.md", source + "/SKILL.md"
         yield prefix + "harness-archive/sync_specs.py", "workflow/archive/sync_specs.py"
