@@ -68,12 +68,11 @@
 - 部署、推送、生产环境相关命令
 - 如果需求边界不清楚，应停止并报告，**不允许自行脑补需求**
 
-## 与 Superpowers 的关系
+## 内置工作流程
 
-| 阶段 | 调用 Skill |
-|------|-----------|
-| 设计探索 | `superpowers:brainstorming` |
-| 执行实现 | `superpowers:implementing-plans` |
-| 里程碑验证 | `superpowers:verification-before-completion` |
-| 代码评审 | `superpowers:receive-code-review` |
-| 提交前检查 | `superpowers:requesting-code-review` |
+全部记录写入同一个 `openspec/changes/<change-id>/`，按验收编号关联。各阶段使用内嵌方法，遵守项目范围、权限和分工。不能根据通用开发方法自行扩大需求、创建工作树或提交代码。
+
+- plan 比较方案并将验收标准拆成可验证的任务。
+- apply 在 `tasks.md` 的“执行与验证”中按轮次追加实际改动、关键决定、版本和检查结果。
+- review 请求独立评审，由主持者在 `review.md` 引用验证轮次并跟踪反馈。修复后重新验证和复审。
+- archive 仅在当前改动通过验证和独立评审后归档整个目录。旧变更可沿用已核实的独立实现和验证记录，保留原文件。

@@ -1,5 +1,5 @@
 param(
-    [switch]$SkipSuperpowers,
+    [switch]$SkipSuperpowers, # Legacy no-op
     [switch]$Force,
     [string]$Target = (Get-Location).Path
 )
@@ -20,6 +20,7 @@ if (-not (Test-Path $ScriptRoot)) {
 
 # Check resource integrity
 $requiredPaths = @(
+    (Join-Path $ScriptRoot 'LICENSE-Superpowers-ZH'),
     (Join-Path $ScriptRoot 'setup/SKILL.md'),
     (Join-Path $ScriptRoot 'workflow/propose/SKILL.md'),
     (Join-Path $ScriptRoot 'workflow/plan/SKILL.md'),
@@ -53,16 +54,7 @@ New-Item -ItemType Directory -Force -Path $SkillsDir | Out-Null
 New-Item -ItemType Directory -Force -Path $AgentsDir | Out-Null
 New-Item -ItemType Directory -Force -Path $HooksDir | Out-Null
 
-if (-not $SkipSuperpowers) {
-    Write-Info "Checking Superpowers..."
-    $superpowersGuide = Join-Path $SkillsDir 'superpowers-guide'
-    if (Test-Path $superpowersGuide) {
-        Write-Success "Superpowers already installed"
-    }
-    else {
-        Write-Warn "Superpowers not detected, recommend installing manually"
-    }
-}
+Copy-Item -Path (Join-Path $ScriptRoot 'LICENSE-Superpowers-ZH') -Destination $SkillsDir -Force
 
 Write-Info "Copying Skills..."
 $skillMap = @{
@@ -108,6 +100,9 @@ foreach ($file in $rootFiles) {
     $dst = Join-Path $Target $file
     if ((Test-Path $dst) -and (-not $Force)) {
         Write-Warn "$file already exists, skipping (use -Force to overwrite)"
+        if ($file -eq 'CLAUDE.md' -and (Select-String -LiteralPath $dst -SimpleMatch -Pattern @('superpowers:', 'implementation.md', 'verification.md') -Quiet)) {
+            Write-Warn "Check CLAUDE.md for legacy calls or split records. The bundled workflow records execution and verification in tasks.md. Keep custom rules."
+        }
     }
     else {
         Copy-Item -Path $src -Destination $dst -Force

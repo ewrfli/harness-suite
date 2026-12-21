@@ -1,10 +1,10 @@
 # Harness Suite
 
-基于 OpenSpec 思想 + Superpowers 工作流的轻量级研发规约框架。
+用 OpenSpec 保存需求、设计、实现、验证和评审记录。Harness 已内置所需的 Superpowers 工作方法，无需另装插件。
 
 ## 理念
 
-**战略设计（OpenSpec）** + **战术执行（Superpowers）** = **高效的 AI 辅助开发**
+每条验收标准都能追溯到任务、改动和验证结果。独立评审通过后归档完整记录。
 
 ## 安装
 
@@ -28,9 +28,13 @@ git clone --branch main --depth 1 "https://github.com/ewrfli/harness-suite" ".ha
 
 | 参数                   | 说明                  |
 | -------------------- | ------------------- |
-| `--skip-superpowers` | 跳过 superpowers 安装检查 |
+| `--skip-superpowers` | 兼容旧脚本，和 PowerShell 的 `-SkipSuperpowers` 一样不影响内置能力 |
 | `--force`            | 强制覆盖已有文件            |
 | `--target <path>`    | 指定安装目标目录            |
+
+### 升级已有项目
+
+重新运行安装器会更新技能，默认保留已有的 `CLAUDE.md`。若其中还有外部技能调用表或要求分别写入 `implementation.md` 和 `verification.md` 的旧规则，请将该段替换为本仓库 [内置工作流程](CLAUDE.md#内置工作流程)，保留项目自定义规则。旧变更缺少验证或评审记录时，按实际证据补录或重新执行。
 
 ### 安装后
 
@@ -79,7 +83,7 @@ harness-suite/
 /harness-setup
 ```
 
-这将创建完整的规约骨架，并检测安装 Superpowers。
+这将创建项目规约骨架。
 
 ### 2. 创建需求
 
@@ -93,7 +97,7 @@ harness-suite/
 /harness-plan user-login-20260409-01
 ```
 
-调用 `superpowers:brainstorming` 进行深度设计探索，生成 design.md 和 tasks.md。
+对照代码和验收标准比较方案，生成 design.md 和 tasks.md。
 
 ### 4. 执行实现
 
@@ -101,7 +105,7 @@ harness-suite/
 /harness-apply user-login-20260409-01
 ```
 
-调用 `superpowers:implementing-plans` 按里程碑执行。
+按里程碑实施，直接在 `tasks.md` 中记录本轮改动与实际检查结果。
 
 ### 5. 并行评审
 
@@ -109,9 +113,9 @@ harness-suite/
 /harness-review user-login-20260409-01
 ```
 
-并行执行多个 Review Skill：
+请求独立评审，并按改动范围执行专项检查。
 
-- `superpowers:receive-code-review`
+- `reviewer`（只读主评审）
 - `prepare-review`
 - `spring-architecture-review`
 - `sql-risk-review`
@@ -150,20 +154,23 @@ harness-suite/
 
 纪律：访谈与问答中的每个问题都强制走弹窗、一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
 
-**对比grill-me和superpowers:brainstorming**
+## 内置能力与生命周期记录
 
-1. "拷问" vs "共建"的姿态不同 grill-me 的姿态是对抗性的——relentlessly interview，预设你的计划里有没想到的分支，主动追问到底。brainstorming 是协作性的——通过对话帮你把想法成型，还会主动给 2-3 个方案和推荐。前者像评审官，后者像架构搭档。
-2. 核心区别一句话： brainstorming 是"从想法长出设计"的生成流程，grill-me 是"压力测试、挖未说出口的假设、走通决策树"的访谈纪律。
+新变更在归档前只需维护四份核心文档。提案定义验收标准，设计解释取舍，任务清单保存进度和验证，评审报告保存独立意见。归档时再生成 `archive.md`。已有规格和附件照常保留。
 
-## 与 Superpowers 的关系
+以下方法改编自 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)（[MIT 许可](LICENSE-Superpowers-ZH)）。步骤直接写在对应的 SKILL.md 内，安装后无需访问上游目录。
 
-| 阶段 | 调用                                           | 作用         |
-| -- | -------------------------------------------- | ---------- |
-| 设计 | `superpowers:brainstorming`                  | 深度探索、权衡分析  |
-| 执行 | `superpowers:implementing-plans`             | 计划执行、里程碑管理 |
-| 验证 | `superpowers:verification-before-completion` | 里程碑检查      |
-| 评审 | `superpowers:receive-code-review`            | 代码质量审查     |
-| 提交 | `superpowers:requesting-code-review`         | 最终检查       |
+| 内置方法 | 执行阶段 | 在同一 change 下留下的记录 |
+| --- | --- | --- |
+| brainstorming、writing-plans | plan | 对照 proposal.md 探索方案，将接口、任务和验收分别写入 design.md 和 tasks.md |
+| executing-plans、test-driven-development、systematic-debugging | apply | tasks.md 关联任务、失败用例、实际改动和根因 |
+| verification-before-completion | apply | tasks.md 按轮次记录版本、命令、实际结果和失败重试 |
+| requesting-code-review | review | 独立评审范围与结论写入 review.md |
+| receiving-code-review | review | 在 review.md 逐项记录证据、处理决定和复审结果 |
+
+例如任务 1.1 对应 AC1，首次验证记为 V1。评审 R1 若发现边界问题 Q1，修复后将新证据 V2 追加到任务清单，独立复审 R2 引用 Q1 和 V2。旧结论保留供追溯。
+
+内嵌步骤受项目规则约束。遇到影响验收的歧义先澄清，不自动建工作树、提交或合并。归档时按当前实际内容核对证据，旧变更可以直接引用原记录。上述检查由技能指导模型执行。
 
 ## 核心规约
 

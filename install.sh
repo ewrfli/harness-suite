@@ -5,7 +5,7 @@
 # 或: curl -fsSL <URL> | bash
 #
 # 支持的参数:
-#   --skip-superpowers   跳过 superpowers 安装检查
+#   --skip-superpowers   兼容旧命令，已无需此选项
 #   --force              强制覆盖已有文件
 #   --target <path>      指定安装目标目录（默认当前目录）
 #
@@ -32,7 +32,6 @@ log_error() { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 # ============================================
 # 变量
 # ============================================
-SKIP_SUPERPOWERS=false
 FORCE=false
 TARGET_DIR="${PWD}"
 # 兼容 `curl ... | bash` 场景：此时 BASH_SOURCE 可能为空
@@ -53,7 +52,6 @@ fi
 while [[ $# -gt 0 ]]; do
     case $1 in
         --skip-superpowers)
-            SKIP_SUPERPOWERS=true
             shift
             ;;
         --force)
@@ -67,7 +65,7 @@ while [[ $# -gt 0 ]]; do
         --help)
             echo "用法: $0 [选项]"
             echo "选项:"
-            echo "  --skip-superpowers   跳过 superpowers 安装检查"
+            echo "  --skip-superpowers   兼容旧命令，已无需此选项"
             echo "  --force              强制覆盖已有文件"
             echo "  --target <path>      指定安装目标目录"
             exit 0
@@ -84,7 +82,7 @@ done
 log_info "开始安装 Harness Suite..."
 
 # 资源完整性检查（避免直接 curl raw 脚本导致缺少目录）
-if [ ! -f "${SCRIPT_DIR}/setup/SKILL.md" ] || [ ! -d "${SCRIPT_DIR}/workflow" ] || [ ! -d "${SCRIPT_DIR}/review-skills" ]; then
+if [ ! -f "${SCRIPT_DIR}/LICENSE-Superpowers-ZH" ] || [ ! -f "${SCRIPT_DIR}/setup/SKILL.md" ] || [ ! -d "${SCRIPT_DIR}/workflow" ] || [ ! -d "${SCRIPT_DIR}/review-skills" ]; then
     log_error "安装资源不完整。请使用 README 中的 tar.gz/zip 安装方式，或在完整仓库目录中执行 install.sh"
 fi
 
@@ -101,20 +99,9 @@ SKILLS_DIR="${TARGET_DIR}/.claude/skills"
 mkdir -p "${SKILLS_DIR}"
 
 # ============================================
-# Step 1: 检测/安装 Superpowers
+# Step 1: 随内置工作流分发许可
 # ============================================
-if [ "$SKIP_SUPERPOWERS" = false ]; then
-    log_info "检查 Superpowers..."
-
-    if [ -d "${SKILLS_DIR}/superpowers-guide" ]; then
-        log_success "Superpowers 已安装"
-    else
-        log_info "Superpowers 未安装，正在安装..."
-        # 这里可以调用 skill-creator 或其他方式安装 superpowers
-        # 暂时跳过，用户可后续手动安装
-        log_warn "建议稍后执行 /superpowers:install 或手动安装 superpowers"
-    fi
-fi
+cp "${SCRIPT_DIR}/LICENSE-Superpowers-ZH" "${SKILLS_DIR}/"
 
 # ============================================
 # Step 2: 创建扁平化 skill 目录结构
@@ -218,6 +205,9 @@ for file in AGENTS.md CLAUDE.md REVIEW.md; do
     if [ -f "$src" ]; then
         if [ -f "$dst" ] && [ "$FORCE" = false ]; then
             log_warn "${file} 已存在，跳过 (使用 --force 覆盖)"
+            if [ "$file" = CLAUDE.md ] && grep -Eqi 'superpowers:|implementation\.md|verification\.md' "$dst"; then
+                log_warn "请核对 CLAUDE.md 中的旧调用或分文件规则。新版内置工作流程将执行与验证合写到 tasks.md，请保留自定义规则。"
+            fi
         else
             cp "$src" "$dst"
             log_success "复制 $file"
@@ -271,7 +261,7 @@ echo -e "${GREEN}========================================${NC}"
 echo ""
 echo "已安装的 Skills:"
 for skill in "${HARNESS_SKILLS[@]}"; do
-    echo "  - /harness-${skill#harness-}"
+    echo "  - /${skill}"
 done
 echo ""
 echo "规约文件:"

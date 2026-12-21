@@ -129,5 +129,5 @@ description: 访谈式压力测试，通过逐个弹窗提问挖出 proposal/des
 
 ## 与其他命令的关系
 
-- 与 `/harness-plan` 内的 `superpowers:brainstorming` **互补而非替代**：brainstorming 负责从想法生成方案与文档，本命令负责在文档产出后拷问残留弱点。
+- 与 `/harness-plan` 内的 内置设计探索 **互补而非替代**：brainstorming 负责从想法生成方案与文档，本命令负责在文档产出后拷问残留弱点。
 - 本命令不自动出现在任何其他 SKILL 的流程中，完全由用户手动调用。
