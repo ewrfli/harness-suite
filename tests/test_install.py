@@ -18,7 +18,7 @@ class InstallTest(unittest.TestCase):
             project.mkdir()
             dist = project / "suite"
             dist.mkdir()
-            for folder in ("workflow", "setup", "review-skills", "agents", "hooks"):
+            for folder in ("workflow", "setup", "agents", "hooks"):
                 shutil.copytree(ROOT / folder, dist / folder)
             for file in ("install.sh", "install.ps1", "install.py", "legacy-hashes.json", "AGENTS.md", "CLAUDE.md",
                          "REVIEW.md", "LICENSE-Superpowers-ZH"):
@@ -28,7 +28,7 @@ class InstallTest(unittest.TestCase):
                            check=True, capture_output=True)
             self.assertFalse((project / ".claude").exists())
             self.assertFalse((project / "CLAUDE.md").exists())
-            self.assertEqual(len(list((project / ".agents/skills").glob("*/SKILL.md"))), 11)
+            self.assertEqual(len(list((project / ".agents/skills").glob("*/SKILL.md"))), 8)
             skills = project / ".claude/skills"
             for legacy in (None, "custom rules and superpowers:brainstorming",
                            "custom rules and implementation.md / verification.md"):
@@ -73,7 +73,7 @@ class InstallTest(unittest.TestCase):
                                  (dist / "LICENSE-Superpowers-ZH").read_bytes())
                 self.assertTrue((project / ".claude/agents/reviewer.md").is_file())
                 for name in ("prepare-review", "spring-architecture-review", "sql-risk-review"):
-                    self.assertTrue((skills / name / "SKILL.md").is_file())
+                    self.assertFalse((skills / name / "SKILL.md").is_file())
                 if legacy:
                     self.assertEqual(legacy, rules.read_text())
                     self.assertIn("CLAUDE.md", result.stdout)

@@ -42,3 +42,7 @@ controller → service → repository/mapper
 - SQL / 索引 / 查询范围影响
 - 回滚方案
 - 测试策略
+
+## 项目约束
+
+Controller 仅收发参数，不直接调用 Mapper / Repository。业务逻辑放在 Service / Domain，Service 不依赖 Web 层对象。DTO/VO 不作持久化实体。

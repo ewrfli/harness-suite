@@ -1,73 +1,10 @@
 ---
 name: harness-propose
-description: 创建新需求，生成 proposal.md 模板
+description: 创建 OpenSpec 需求提案
 ---
 
-# 创建新需求
+为需求创建唯一的 openspec/changes/<名称>-<日期>-<序号>/proposal.md，保留已有文件。
+记录背景、目标、范围、非目标与可验证的验收标准（AC1、AC2…）。
+关键歧义向用户确认，未决项明确标出。仅写提案。
 
-## 用途
-在 `openspec/changes/<change-id>/` 下创建标准化需求文档。
-
-## 使用方式
-
-```
-/harness-propose <需求名称>
-```
-
-## 执行流程
-
-### 第一步：生成 Change ID
-
-```
-change-id = <需求名称>-<日期>-<序号>
-例：user-login-20260409-01
-```
-
-### 第二步：创建目录结构
-
-```
-openspec/changes/<change-id>/
-├─ proposal.md
-└─ archive/
-```
-
-### 第三步：生成 proposal.md 模板
-
-```markdown
----
-name: <change-id>
-created: <当前日期>
-status: draft
----
-
-# 需求提案：<需求名称>
-
-## 背景
-<!-- 描述业务背景和解决的问题 -->
-
-## 目标
-<!-- 明确本次需求要达成什么 -->
-
-## 非目标
-<!-- 明确本次不包含的范围 -->
-
-## 利益相关方
-<!-- 谁会受影响 -->
-
-## 验收标准
-- AC1：<给定条件、触发动作、可观察结果>
-- AC2：<边界或失败场景及期望结果>
-
-## 备注
-<!-- 附件、链接等 -->
-```
-
-### 第四步：提示下一步
-
-```
-需求提案已创建：openspec/changes/<change-id>/proposal.md
-
-下一步：使用 /harness-plan <change-id> 进行战略设计和任务分解
-```
-
-为每条验收标准分配稳定编号。将用户已提供的事实填入提案，缺失信息标为待确认，保留已有手写内容。
+下一步 /harness-plan <change-id>。

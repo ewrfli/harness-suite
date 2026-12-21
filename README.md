@@ -1,6 +1,6 @@
 # Harness Suite
 
-用 OpenSpec 保存需求、设计、实现、验证和评审记录。Harness 已内置所需的 Superpowers 工作方法，无需另装插件。
+Harness 管理流程、权限与交付物。模型根据项目上下文自主选择实现方法。
 
 ## 理念
 
@@ -8,24 +8,24 @@
 
 ## 安装
 
-默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的 11 个技能及分发许可。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
+默认安装项目级 `AGENTS.md`、`REVIEW.md`、`.agents/skills/` 下的 8 个技能及分发许可。加 `--claude` 同时安装 Claude Code 的规则入口、技能副本、reviewer 代理和三个 Hooks。两种模式均不改用户全局配置。安装与初始化分开，安装时不会生成 docs 或 openspec。
 
 ### 从业务项目根目录安装
 
-需要 Git 和 Bash 或 PowerShell。安装需要 Python 3.6 或更高的 3.x 版本，建议新装时选择仍受支持的版本。安装脚本会查找 `python3`、`python`、`py -3` 和带版本号的命令（如 `python3.11`）。若提示缺少 Python，请从 [Python 官网](https://www.python.org/downloads/) 安装并加入 PATH，重新打开终端后重试。Claude 写后检查还需要 Bash。以下命令在下载的 main 分支包含新版安装器后适用。使用本地开发版时直接指定本仓库脚本的绝对路径。
+需要 Git 和 Bash 或 PowerShell。安装需要 Python 3.6 或更高的 3.x 版本，建议新装时选择仍受支持的版本。安装脚本会查找 `python3`、`python`、`py -3` 和带版本号的命令（如 `python3.11`）。若提示缺少 Python，请从 [Python 官网](https://www.python.org/downloads/) 安装并加入 PATH，重新打开终端后重试。Claude 写后检查还需要 Bash。以下命令从远程 `lite` 分支安装。使用本地开发版时直接指定本仓库脚本的绝对路径。
 
 ```bash
 # 通用模式
-git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" && rm -rf .harness-suite-tmp
+git clone --branch lite --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" && rm -rf .harness-suite-tmp
 
 # 或同时启用 Claude Code
-git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" --claude && rm -rf .harness-suite-tmp
+git clone --branch lite --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp && bash .harness-suite-tmp/install.sh --target "$PWD" --claude && rm -rf .harness-suite-tmp
 ```
 
 PowerShell 在安装成功后才清理本次下载的目录。Claude 模式在 `-Target` 参数后追加 `-Claude`。
 
 ```powershell
-git clone --branch main --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp
+git clone --branch lite --depth 1 https://github.com/ewrfli/harness-suite .harness-suite-tmp
 if ($LASTEXITCODE -ne 0) { throw "Clone failed" }
 powershell -NoProfile -ExecutionPolicy Bypass -File .harness-suite-tmp\install.ps1 -Target (Get-Location).Path
 if ($LASTEXITCODE -ne 0) { throw "Install failed" }
@@ -50,6 +50,8 @@ bash /path/to/harness-suite/install.sh --target "$PWD" --claude
 | `--skip-superpowers` | `-SkipSuperpowers` | 兼容旧命令，无实际操作 |
 
 安装器用 `.agents/harness-manifest.json` 记录文件摘要，可识别上一版的原始模板。未知或已定制内容默认保留并列为 Conflict。先预览、备份并逐项合并项目自定义规则，再考虑强制覆盖。保留旧版 CLAUDE.md 时，检查其导入及技术规则是否已迁入 AGENTS.md。已有 Claude 项目升级时始终附加 `--claude` 同步两套技能；通用模式不会删除或刷新既有 Claude 资源。旧变更保留真实验证及评审记录。
+
+升级仅移除所选平台清单中内容未改的三个旧专项 SKILL.md，预览显示 Remove。若保留定制的 harness-review，该平台暂不清理旧入口。定制版即使使用 --force 也保留，未登记文件不处理。
 
 ### 安装后
 
@@ -76,10 +78,7 @@ harness-suite/
 │   ├── archive/               # 归档
 │   ├── knowledge/             # 知识管理
 │   └── grillme/               # 访谈式拷问（辅助命令）
-├── review-skills/             # 专项评审
-│   ├── prepare-review/        # 变更摘要
-│   ├── spring-architecture-review/
-│   └── sql-risk-review/
+
 ├── agents/
 │   └── reviewer.md            # 评审代理
 ├── hooks/                     # 安全钩子
@@ -136,10 +135,7 @@ harness-suite/
 
 请求独立评审，并按改动范围执行专项检查。
 
-- `reviewer`（只读主评审）
-- `prepare-review`
-- `spring-architecture-review`
-- `sql-risk-review`
+变更摘要、架构和 SQL 风险检查已并入 `harness-review`，按影响选择，可并行开展。
 
 ### 6. 归档
 
@@ -158,7 +154,7 @@ harness-suite/
 /harness-knowledge clean        清理过时知识
 ```
 
-在 **apply** 和 **review** 阶段会自动捕获隐性知识，也支持手动添加。
+按需手动管理项目知识。
 
 ### 8. 访谈式拷问（辅助命令）
 
@@ -169,25 +165,13 @@ harness-suite/
 /harness-grillme               # 不带参数：项目 docs / 代码纯问答，不改文件
 ```
 
-- **propose 之后**：通读 proposal.md，由 AI 自选最弱点（目标不可度量、非目标缺失、验收标准无法验证等）逐个提问，确认后只补空白、不改手写原文。
-- **plan 之后**：通读 design.md / tasks.md，聚焦 brainstorming 未覆盖的技术盲区（异常分支、事务边界、回滚、兼容性、N+1、任务遗漏），不重问需求背景。
-- **独立问答**：用户问、AI 答。问题有歧义时先追问澄清对象、类型分支（如简单/复杂分析）、视角（代码执行流/用户操作流）与深度，输出"问题理解卡"经你确认边界后再查资料，避免全库扫描、节约上下文；信息源按 docs → openspec → 按需读代码的顺序，回答标注出处，文档与代码不一致时明确指出。
-
-纪律：访谈与问答中的优先用交互面板，不可用时在对话中提问，一次只问一个、给 2-4 个具体选项；每 3-4 问分批汇报，由用户决定继续或收尾。
+带变更编号时讨论关键遗漏，确认后回写。无编号时只读回答项目问题。
 
 ## 内置能力与生命周期记录
 
 新变更在归档前只需维护四份核心文档。提案定义验收标准，设计解释取舍，任务清单保存进度和验证，评审报告保存独立意见。归档时再生成 `archive.md`。已有规格和附件照常保留。
 
-以下方法改编自 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)（[MIT 许可](LICENSE-Superpowers-ZH)）。步骤直接写在对应的 SKILL.md 内，安装后无需访问上游目录。
-
-| 内置方法 | 执行阶段 | 在同一 change 下留下的记录 |
-| --- | --- | --- |
-| brainstorming、writing-plans | plan | 对照 proposal.md 探索方案，将接口、任务和验收分别写入 design.md 和 tasks.md |
-| executing-plans、test-driven-development、systematic-debugging | apply | tasks.md 关联任务、失败用例、实际改动和根因 |
-| verification-before-completion | apply | tasks.md 按轮次记录版本、命令、实际结果和失败重试 |
-| requesting-code-review | review | 独立评审范围与结论写入 review.md |
-| receiving-code-review | review | 在 review.md 逐项记录证据、处理决定和复审结果 |
+流程设计参考 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)（[MIT 许可](LICENSE-Superpowers-ZH)）。模型自主选择设计、编码、测试和调试方法。
 
 例如任务 1.1 对应 AC1，首次验证记为 V1。评审 R1 若发现边界问题 Q1，修复后将新证据 V2 追加到任务清单，独立复审 R2 引用 Q1 和 V2。旧结论保留供追溯。
 

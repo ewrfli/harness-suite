@@ -29,6 +29,50 @@ class Platforms(unittest.TestCase):
     def snapshot(self, folder):
         return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
+    def test_retire_only_managed_unchanged_reviews(self):
+        self.invoke("--claude")
+        manifest = self.project / install.MANIFEST
+        hashes = json.loads(manifest.read_bytes())
+        paths = []
+        for base in (".agents", ".claude"):
+            name = base + "/skills/prepare-review/SKILL.md"
+            path = self.project / name
+            path.parent.mkdir()
+            path.write_bytes(b"old")
+            hashes[name] = install.digest(b"old")
+            paths.append(path)
+        custom = ".agents/skills/sql-risk-review/SKILL.md"
+        file = self.project / custom
+        file.parent.mkdir()
+        file.write_bytes(b"custom")
+        hashes[custom] = install.digest(b"old")
+        manifest.write_text(json.dumps(hashes))
+        before = self.snapshot(self.project)
+        self.assertIn("Remove", self.invoke("--dry-run"))
+        self.assertEqual(before, self.snapshot(self.project))
+        changes, _ = install.plan(self.project, False, False)
+        original = install.replace
+
+        def fail_manifest(path, data, mode):
+            if path == manifest:
+                raise OSError("manifest failure")
+            original(path, data, mode)
+
+        with patch.object(install, "replace", fail_manifest), self.assertRaises(OSError):
+            install.apply(self.project, changes)
+        self.assertEqual(before, self.snapshot(self.project))
+        self.invoke()
+        self.assertFalse(paths[0].exists())
+        self.assertTrue(paths[1].exists())
+        reviewer = self.project / ".claude/skills/harness-review/SKILL.md"
+        reviewer.write_text("use prepare-review")
+        self.invoke("--claude")
+        self.assertTrue(paths[1].exists())
+        self.invoke("--claude", "--force")
+        self.assertFalse(paths[1].exists())
+        self.assertEqual(file.read_bytes(), b"custom")
+        self.assertIn(custom, json.loads(manifest.read_bytes()))
+
     def test_preview_and_invalid_option(self):
         target = self.project / "absent"
         self.assertIn("CLAUDE.md", self.invoke("--dry-run", "--claude", "--target", str(target)))

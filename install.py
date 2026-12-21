@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ".agents/harness-manifest.json"
 STAGES = "propose plan apply review archive knowledge grillme".split()
-REVIEWS = "prepare-review spring-architecture-review sql-risk-review".split()
+RETIRED_REVIEWS = "prepare-review spring-architecture-review sql-risk-review".split()
 HOOKS = "guard_write.py ensure_change_context.py run_checks.sh".split()
 
 
@@ -20,7 +20,6 @@ def resources(claude):
         yield name, name
     skills = {"harness-setup": "setup"}
     skills.update({"harness-" + s: "workflow/" + s for s in STAGES})
-    skills.update({s: "review-skills/" + s for s in REVIEWS})
     for base in ([".agents", ".claude"] if claude else [".agents"]):
         prefix = base + "/skills/"
         yield prefix + "LICENSE-Superpowers-ZH", "LICENSE-Superpowers-ZH"
@@ -74,6 +73,22 @@ def plan(root, claude, force):
             changes[name] = (old, data)
         hashes[name] = digest(data)
 
+    # Retire only unchanged files previously installed in the selected platforms.
+    for base in ([".agents", ".claude"] if claude else [".agents"]):
+        if base + "/skills/harness-review/SKILL.md" in conflicts:
+            continue  # Custom review instructions may still use the old commands.
+        for skill in RETIRED_REVIEWS:
+            name = f"{base}/skills/{skill}/SKILL.md"
+            if name not in hashes:
+                continue
+            old = read_target(root, name)
+            if old is not None:
+                if digest(old) != hashes[name]:
+                    conflicts.append(name)
+                    continue
+                changes[name] = (old, None)
+            del hashes[name]
+
     if claude:
         from hooks.register import merged_settings
         name = ".claude/settings.json"
@@ -120,7 +135,10 @@ def apply(root, changes):
                     created.append(folder)
             mode = stat.S_IMODE(path.stat().st_mode) if old is not None else 0o600
             executable = name.startswith(".claude/hooks/")
-            replace(path, data, mode | 0o100 if executable else mode)
+            if data is None:
+                path.unlink()
+            else:
+                replace(path, data, mode | 0o100 if executable else mode)
             written.append((path, old, mode))
     except BaseException:
         for path, old, mode in reversed(written):
@@ -147,8 +165,8 @@ def main():
     try:
         changes, conflicts = plan(root, args.claude, args.force)
         print("Preview:" if args.dry_run else "Install:", root)
-        for name, (old, _) in changes.items():
-            print("Create" if old is None else "Update", name)
+        for name, (old, data) in changes.items():
+            print("Remove" if data is None else "Create" if old is None else "Update", name)
         for name in conflicts:
             print("Conflict (kept):", name)
         if not args.dry_run:
