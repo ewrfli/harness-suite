@@ -1,4 +1,4 @@
-# Harness Suite
+# Harness Suite Lite
 
 Harness 管理流程、权限与交付物。模型根据项目上下文自主选择实现方法。
 
