@@ -49,7 +49,7 @@ if any(cmd.startswith(p) for p in safe_prefixes):
 # 检查是否存在有效的 OpenSpec Change
 change_dir = "openspec/changes"
 has_change = os.path.isdir(change_dir) and any(
-    os.path.isdir(os.path.join(change_dir, x))
+    x != "archive" and os.path.isdir(os.path.join(change_dir, x))
     for x in os.listdir(change_dir)
 )
 

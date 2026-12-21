@@ -229,3 +229,9 @@ harness-suite/
 ## License
 
 MIT
+
+### Hooks 与规格同步
+
+安装需要 Python 3（Windows 使用 `python`，其他平台使用 `python3`）和 Bash。两个安装器自动合并项目的 `.claude/settings.json`，注册写保护、Bash 变更上下文检查和写后检查。只有归档目录时，非豁免 Bash 命令会请求确认。
+
+涉及行为变化时，plan 生成 `openspec/changes/<change-id>/specs/<capability>/spec.md` 并记录基线。archive 在验证和独立评审通过后自动同步到 `openspec/specs/<capability>/spec.md`，再移动变更。发现基线冲突时停止归档，核对差异后重新规划。初始化不会批量反推历史需求。

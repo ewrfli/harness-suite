@@ -5,7 +5,7 @@ description: 对已有 OpenSpec 提案做方案取舍与任务拆解，生成或
 
 # 战略设计与任务分解
 
-`/harness-plan <change-id>` 只在 `openspec/changes/<change-id>/` 写设计和计划。缺少 proposal.md 时提示先创建提案。不要修改业务代码、另建计划目录、自动提交或启动实现。
+`/harness-plan <change-id>` 只在 `openspec/changes/<change-id>/` 写设计、计划、增量规格和基线。缺少 proposal.md 时提示先创建提案。不要修改业务代码、另建计划目录、自动提交或启动实现。
 
 ## 1. 先查事实，再澄清目标
 
@@ -75,7 +75,30 @@ status: planned
 - [ ] 独立评审通过
 ```
 
-## 5. 交付前反查
+## 5. 准备增量规格
+
+对新增、修改或删除的可观察行为，读取 `openspec/specs/<capability>/spec.md`，在当前 change 的 `specs/<capability>/spec.md` 写增量。能力名用小写英文、数字和连字符。正式规格尚未记录该需求时用 ADDED，包含本次确认的完整行为。禁止直接修改正式规格。纯内部变更无需增量。
+
+```markdown
+## ADDED Requirements
+
+### Requirement: 用户详情查询
+系统 SHALL 只返回允许公开的字段。
+
+#### Scenario: 查询成功
+- **WHEN** 有权限的用户查询详情
+- **THEN** 响应中不包含密码
+```
+
+修改用 `## MODIFIED Requirements` 和原需求标题，完整保留仍有效的场景。删除用 `## REMOVED Requirements` 和原需求标题，写明原因。重命名拆成删除和新增。只写有内容的操作段，规格中不用围栏代码块。
+
+从项目根目录运行（Windows 用 python），仅校验并保存 `spec-baseline.json`。失败时修正规格后重试。重新规划先核对并解决正式规格变化，禁止为消除冲突直接刷新基线。
+
+```bash
+python3 .claude/skills/harness-archive/sync_specs.py openspec/changes/<change-id> --prepare
+```
+
+## 6. 交付前反查
 
 - 从每个 AC 找到任务、测试和预期结果，再从每个任务反查范围依据。补上未覆盖的必要行为，移除无依据的新需求。
 - 逐对检查前序任务提供的接口和后续任务使用的参数、类型、空值、错误码。将最容易漏测的场景写入评审重点，必要测试落实到对应任务。

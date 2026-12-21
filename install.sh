@@ -172,6 +172,8 @@ for mapping in "${SKILL_MAP[@]}"; do
     fi
 done
 
+cp "$SCRIPT_DIR/workflow/archive/sync_specs.py" "$SKILLS_DIR/harness-archive/"
+
 # ============================================
 # Step 4: 复制 agents 和 hooks
 # ============================================
@@ -216,42 +218,10 @@ for file in AGENTS.md CLAUDE.md REVIEW.md; do
 done
 
 # ============================================
-# Step 6: 配置 commands
-# ============================================
-log_info "配置 commands..."
+# Step 6: 注册 Hooks
+python3 "$SCRIPT_DIR/hooks/register.py" "$TARGET_DIR"
+log_success "已注册 Claude Code Hooks"
 
-SETTINGS_FILE="${TARGET_DIR}/.claude/settings.json"
-
-COMMANDS_JSON='{
-  "harness": {
-    "setup": "harness-setup",
-    "propose": "harness-propose",
-    "plan": "harness-plan",
-    "apply": "harness-apply",
-    "review": "harness-review",
-    "archive": "harness-archive",
-    "knowledge": "harness-knowledge",
-    "grillme": "harness-grillme"
-  }
-}'
-
-if [ -f "$SETTINGS_FILE" ]; then
-    # 已有 settings.json，合并 commands
-    if grep -q '"commands"' "$SETTINGS_FILE" 2>/dev/null; then
-        log_info "检测到已有 commands 配置，需要手动合并"
-        log_warn "请手动将以下内容添加到 settings.json 的 commands 字段中:"
-        echo "$COMMANDS_JSON"
-    else
-        # 简单追加 commands（实际生产环境应使用 jq）
-        log_info "settings.json 存在，建议手动添加 commands 配置"
-    fi
-else
-    # 创建新的 settings.json
-    echo "{\"commands\": $COMMANDS_JSON}" > "$SETTINGS_FILE"
-    log_success "创建 settings.json"
-fi
-
-# ============================================
 # 完成
 # ============================================
 echo ""

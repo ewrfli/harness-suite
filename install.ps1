@@ -81,6 +81,8 @@ foreach ($entry in $skillMap.GetEnumerator()) {
     Write-Success "Copied $($entry.Value)"
 }
 
+Copy-Item -LiteralPath (Join-Path $ScriptRoot 'workflow/archive/sync_specs.py') -Destination (Join-Path $SkillsDir 'harness-archive/sync_specs.py') -Force
+
 Write-Info "Copying Agent and Hooks..."
 Copy-Item -Path (Join-Path $ScriptRoot 'agents/reviewer.md') -Destination (Join-Path $AgentsDir 'reviewer.md') -Force
 Write-Success "Copied reviewer agent"
@@ -110,32 +112,10 @@ foreach ($file in $rootFiles) {
     }
 }
 
-Write-Info "Configuring commands..."
-$settingsPath = Join-Path $ClaudeDir 'settings.json'
-$settingsJson = @'
-{
-  "commands": {
-    "harness": {
-      "setup": "harness-setup",
-      "propose": "harness-propose",
-      "plan": "harness-plan",
-      "apply": "harness-apply",
-      "review": "harness-review",
-      "archive": "harness-archive",
-      "knowledge": "harness-knowledge",
-      "grillme": "harness-grillme"
-    }
-  }
-}
-'@
-
-if (-not (Test-Path $settingsPath)) {
-    Set-Content -Path $settingsPath -Value $settingsJson -Encoding UTF8
-    Write-Success "Created settings.json"
-}
-else {
-    Write-Warn ".claude/settings.json already exists, please merge commands manually"
-}
+$python = if ($env:OS -eq 'Windows_NT') { 'python' } else { 'python3' }
+& $python (Join-Path $ScriptRoot 'hooks/register.py') $Target
+if ($LASTEXITCODE -ne 0) { Write-Fail "Failed to register Claude Code hooks" }
+Write-Success "Registered Claude Code hooks"
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green
