@@ -2,6 +2,8 @@
 
 Harness 管理流程、权限与交付物。模型根据项目上下文自主选择实现方法。
 
+[安装与升级](#安装) · [使用手册](使用手册.md) · [项目规则和检查](#项目规则和检查)
+
 ## 理念
 
 每条验收标准都能追溯到任务、改动和验证结果。独立评审通过后归档完整记录。
@@ -40,6 +42,11 @@ bash /path/to/harness-suite/install.sh --target "$PWD"
 bash /path/to/harness-suite/install.sh --target "$PWD" --claude
 ```
 
+```powershell
+& C:\path\to\harness-suite\install.ps1 -Target (Get-Location).Path
+& C:\path\to\harness-suite\install.ps1 -Target (Get-Location).Path -Claude
+```
+
 | Bash | PowerShell | 作用 |
 |---|---|---|
 | `--target` | `-Target` | 缺省使用调用者当前目录 |
@@ -53,16 +60,7 @@ bash /path/to/harness-suite/install.sh --target "$PWD" --claude
 
 升级仅移除所选平台清单中内容未改的三个旧专项 SKILL.md，预览显示 Remove。若保留定制的 harness-review，该平台暂不清理旧入口。定制版即使使用 --force 也保留，未登记文件不处理。
 
-### 安装后
-
-新开会话，先检查项目规则和技能列表，再调用 harness-setup。以下斜杠命令是对话示例，使用当前客户端的原生调用方式。
-
-| 工具 | 操作示例 |
-|---|---|
-| Codex | 在技能选择器选择 `harness-setup`，或输入 `$harness-setup` |
-| Antigravity | 在项目对话中要求使用 `harness-setup` 初始化项目 |
-| TRAE IDE | 信任项目目录，在设置的规则导入中启用 AGENTS.md，在技能与命令中启用 .agents 技能目录，再选择 `harness-setup`。检查 .trae/skills 中是否有同名技能 |
-| Claude Code | 安装时加 `--claude`，在新会话输入 `/harness-setup` |
+安装完成后，新开项目会话，按[使用手册](使用手册.md#调用技能)选择客户端并初始化项目。
 
 ## 目录结构（源码）
 
@@ -94,102 +92,13 @@ harness-suite/
 └── REVIEW.md                  # 评审标准
 ```
 
-## 快速开始
-
-### 1. 初始化
-
-```bash
-# 在项目对话中调用
-/harness-setup
-```
-
-这将创建项目规约骨架。
-
-### 2. 创建需求
-
-```text
-/harness-propose 用户登录功能
-```
-
-### 3. 战略设计
-
-```text
-/harness-plan user-login-20260409-01
-```
-
-对照代码和验收标准比较方案，生成 design.md 和 tasks.md。
-
-### 4. 执行实现
-
-```text
-/harness-apply user-login-20260409-01
-```
-
-按里程碑实施，直接在 `tasks.md` 中记录本轮改动与实际检查结果。
-
-### 5. 并行评审
-
-```text
-/harness-review user-login-20260409-01
-```
-
-请求独立评审，并按改动范围执行专项检查。
-
-变更摘要、架构和 SQL 风险检查已并入 `harness-review`，按影响选择，可并行开展。
-
-### 6. 归档
-
-```text
-/harness-archive user-login-20260409-01
-```
-
-归档到 `openspec/changes/archive/`。
-
-### 7. 知识管理（辅助命令）
-
-```text
-/harness-knowledge              查看所有知识
-/harness-knowledge add          添加新知识
-/harness-knowledge edit <id>    编辑知识
-/harness-knowledge clean        清理过时知识
-```
-
-按需手动管理项目知识。
-
-### 8. 访谈式拷问（辅助命令）
-
-`/harness-grillme` 是手动辅助命令，不在主流程内、不会被自动触发，用于在关键节点压力测试已有工件：
-
-```text
-/harness-grillme <change-id>   # 带 change-id：自动推断拷问 proposal 还是 design/tasks
-/harness-grillme               # 不带参数：项目 docs / 代码纯问答，不改文件
-```
-
-带变更编号时讨论关键遗漏，确认后回写。无编号时只读回答项目问题。
-
-## 内置能力与生命周期记录
-
-新变更在归档前只需维护四份核心文档。提案定义验收标准，设计解释取舍，任务清单保存进度和验证，评审报告保存独立意见。归档时再生成 `archive.md`。已有规格和附件照常保留。
-
-流程设计参考 [Superpowers-ZH](https://github.com/jnMetaCode/superpowers-zh)（[MIT 许可](LICENSE-Superpowers-ZH)）。模型自主选择设计、编码、测试和调试方法。
-
-例如任务 1.1 对应 AC1，首次验证记为 V1。评审 R1 若发现边界问题 Q1，修复后将新证据 V2 追加到任务清单，独立复审 R2 引用 Q1 和 V2。旧结论保留供追溯。
-
-内嵌步骤受项目规则约束。遇到影响验收的歧义先澄清，不自动建工作树、提交或合并。归档时按当前实际内容核对证据，旧变更可以直接引用原记录。上述检查由技能指导模型执行。
-
 ## 项目规则和检查
 
 [AGENTS.md](AGENTS.md) 统一工作流程、架构、测试、事务与安全约束。[REVIEW.md](REVIEW.md) 定义只读评审标准。使用独立代理或未参与开发的独立会话；缺少独立复核时不能通过。
 
 通用安装提供技能指引，不注册工具拦截。Claude 模式由 CLAUDE.md 导入 AGENTS.md，自动合并项目 .claude/settings.json。写前拒绝受保护路径，无活动变更的 Bash 操作请求确认（仅豁免四个精确的 Git 查询）。其他操作仍由原权限策略判断。写后检查按项目类型尝试 Maven 或 Gradle 编译，失败返回错误；跳过或编译成功均不能替代任务验证。
 
-涉及行为变化时，plan 生成 `openspec/changes/<change-id>/specs/<capability>/spec.md` 并记录基线。archive 在验证和独立评审通过后自动同步到 `openspec/specs/<capability>/spec.md`，再移动变更。发现基线冲突时停止归档，核对差异后重新规划。初始化不会批量反推历史需求。
-
-## 使用手册
-
-- [点这里查看《使用手册》](./使用手册.md)
-
-## 开源项目参考链接：
+## 开源项目参考
 
 - <https://github.com/obra/superpowers>
 - <https://github.com/studyzy/OpenSpec-cn>
